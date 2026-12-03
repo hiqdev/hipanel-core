@@ -59,7 +59,7 @@ class TaggableBehavior extends Behavior
         return match (str_replace('search', '', mb_strtolower($this->owner->formName()))) {
             'client', 'contact', 'debt' => !$user->can('owner-staff'),
             'target' => !$user->can('plan.update'),
-            'server' => !$user->can('server.update'),
+            'server' => !$user->can('server.manage-settings'),
             'hub' => !$user->can('hub.update'),
             default => true,
         };
