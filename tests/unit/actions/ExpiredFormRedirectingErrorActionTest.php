@@ -15,7 +15,7 @@ use yii\web\Response;
 use yii\web\Session;
 use Yiisoft\Composer\Config\Builder;
 
-class ErrorActionTest extends TestCase
+class ExpiredFormRedirectingErrorActionTest extends TestCase
 {
     private const HOST_INFO = 'https://panel.example.com';
     private const FORM_PAGE = self::HOST_INFO . '/client/contact/view?id=1';

@@ -159,7 +159,7 @@ return [
             \hipanel\widgets\SidebarAdBanner::class => [
                 'items' => $params['ad-banner.sidebar.items'],
             ],
-            \hiqdev\yii2\monitoring\actions\ErrorAction::class => \hipanel\actions\ErrorAction::class,
+            \hiqdev\yii2\monitoring\actions\ErrorAction::class => \hipanel\actions\ExpiredFormRedirectingErrorAction::class,
         ],
         'singletons' => [
             // Registered as a singleton, not a definition, so that a consuming app's own
