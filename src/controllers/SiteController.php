@@ -11,6 +11,7 @@
 namespace hipanel\controllers;
 
 use hipanel\actions\CsrfTokenAction;
+use hipanel\actions\ErrorAction;
 use hipanel\actions\TimeZoneAction;
 use hipanel\helpers\UserHelper;
 use hipanel\logic\Impersonator;
@@ -71,6 +72,9 @@ class SiteController extends \hisite\controllers\SiteController
     public function actions()
     {
         return array_merge(parent::actions(), [
+            'error' => [
+                'class' => ErrorAction::class,
+            ],
             'auth' => [
                 'class' => AuthAction::class,
                 'successCallback' => [$this, 'onAuthSuccess'],

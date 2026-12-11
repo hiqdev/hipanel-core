@@ -321,4 +321,5 @@ return [
     'Autorenewal has been disabled' => 'Автообновление выключено',
     'Failed disabling Autorenewal' => 'Не удалось отключить автообновление',
     'Failed enabling Autorenewal' => 'Не удалось включить автообновление',
+    'The page has expired, so your last action was not done. Please try again.' => 'Сторінка застаріла, тому останню дію не виконано. Будь ласка, повторіть її.',
 ];

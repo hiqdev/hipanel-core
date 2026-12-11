@@ -336,4 +336,5 @@ return [
     'Refs' => 'Референсы',
     'Gtype' => 'Тип',
     'Tags' => 'Теги',
+    'The page has expired, so your last action was not done. Please try again.' => 'Страница устарела, поэтому последнее действие не выполнено. Пожалуйста, повторите его.',
 ];
