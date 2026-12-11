@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace hipanel\tests\unit\actions;
 
-use hipanel\actions\ErrorAction;
+use hipanel\models\User;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Yii;
 use yii\i18n\PhpMessageSource;
 use yii\web\Application;
 use yii\web\BadRequestHttpException;
-use yii\web\Controller;
 use yii\web\Response;
 use yii\web\Session;
+use Yiisoft\Composer\Config\Builder;
 
 class ErrorActionTest extends TestCase
 {
@@ -34,7 +34,7 @@ class ErrorActionTest extends TestCase
         $session = $this->bootApplication(self::FORM_PAGE);
         $session->expects($this->once())->method('addFlash')->with('warning', self::EXPIRED_FORM_MESSAGE);
 
-        $result = $this->runErrorAction(new BadRequestHttpException(self::CSRF_FAILURE_MESSAGE));
+        $result = $this->renderError(new BadRequestHttpException(self::CSRF_FAILURE_MESSAGE));
 
         $this->assertInstanceOf(Response::class, $result);
         $this->assertSame(302, $result->getStatusCode());
@@ -55,7 +55,7 @@ class ErrorActionTest extends TestCase
         $session = $this->bootApplication($referrer);
         $session->expects($this->never())->method('addFlash');
 
-        $result = $this->runErrorAction(new BadRequestHttpException(self::CSRF_FAILURE_MESSAGE));
+        $result = $this->renderError(new BadRequestHttpException(self::CSRF_FAILURE_MESSAGE));
 
         $this->assertIsString($result);
         $this->assertSame(400, Yii::$app->response->getStatusCode());
@@ -66,7 +66,7 @@ class ErrorActionTest extends TestCase
         $session = $this->bootApplication(self::FORM_PAGE);
         $session->expects($this->never())->method('addFlash');
 
-        $result = $this->runErrorAction(new BadRequestHttpException('Missing required parameters: id'));
+        $result = $this->renderError(new BadRequestHttpException('Missing required parameters: id'));
 
         $this->assertIsString($result);
         $this->assertSame(400, Yii::$app->response->getStatusCode());
@@ -79,13 +79,29 @@ class ErrorActionTest extends TestCase
             $_SERVER['HTTP_REFERER'] = $referrer;
         }
 
+        $web = require Builder::path('web');
         new Application([
             'id' => 'test',
             'basePath' => dirname(__DIR__, 3),
+            'layout' => false,
+            'container' => [
+                'definitions' => $web['container']['definitions'],
+            ],
+            'modules' => [
+                'monitoring' => $web['modules']['monitoring'],
+            ],
             'components' => [
+                'errorHandler' => $web['components']['errorHandler'],
                 'request' => [
                     'cookieValidationKey' => 'test',
                     'hostInfo' => self::HOST_INFO,
+                ],
+                'user' => [
+                    'identityClass' => User::class,
+                    'enableSession' => false,
+                ],
+                'assetManager' => [
+                    'bundles' => false,
                 ],
                 'i18n' => [
                     'translations' => [
@@ -94,7 +110,6 @@ class ErrorActionTest extends TestCase
                 ],
             ],
         ]);
-        Yii::setAlias('@errorActionTest', __DIR__);
 
         $session = $this->createMock(Session::class);
         Yii::$app->set('session', $session);
@@ -102,13 +117,10 @@ class ErrorActionTest extends TestCase
         return $session;
     }
 
-    private function runErrorAction(BadRequestHttpException $exception): mixed
+    private function renderError(BadRequestHttpException $exception): mixed
     {
         Yii::$app->errorHandler->exception = $exception;
-        $controller = new Controller('site', Yii::$app);
-        $controller->layout = false;
-        $action = new ErrorAction('error', $controller, ['view' => '@errorActionTest/views/error']);
 
-        return $action->run();
+        return Yii::$app->runAction(Yii::$app->errorHandler->errorAction);
     }
 }
