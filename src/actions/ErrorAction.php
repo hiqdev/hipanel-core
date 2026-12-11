@@ -8,7 +8,7 @@ use Yii;
 use yii\web\BadRequestHttpException;
 use yii\web\Response;
 
-class ErrorAction extends \yii\web\ErrorAction
+class ErrorAction extends \hiqdev\yii2\monitoring\actions\ErrorAction
 {
     private const CSRF_FAILURE_MESSAGE = 'Unable to verify your data submission.';
     private const EXPIRED_FORM_MESSAGE = 'The page has expired, so your last action was not done. Please try again.';
