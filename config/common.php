@@ -58,7 +58,7 @@ return [
             ],
         ],
     ],
-    'modules' => [
+    'modules' => array_filter([
         'hipanel' => [
             'class' => \hipanel\Module::class,
             'notPanel' => $params['hipanel.notPanel'],
@@ -67,14 +67,14 @@ return [
         'language' => [
             'languages' => $params['language.languages'],
         ],
-        'debug' => !empty($params['debug.event.enable']) ? [] : [
+        'debug' => empty($params['debug.enabled']) || !empty($params['debug.event.enable']) ? null : [
             'panels' => [
                 'event' => [
                     'class' => \hipanel\panels\FakeEventPanel::class,
                 ],
             ],
         ],
-    ],
+    ]),
     'container' => [
         'singletons' => [
             \Psr\Container\ContainerInterface::class => function (\yii\di\Container $container) {
