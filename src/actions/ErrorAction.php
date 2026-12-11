@@ -6,6 +6,7 @@ namespace hipanel\actions;
 
 use Yii;
 use yii\web\BadRequestHttpException;
+use yii\web\Response;
 
 class ErrorAction extends \yii\web\ErrorAction
 {
@@ -14,33 +15,49 @@ class ErrorAction extends \yii\web\ErrorAction
 
     public function run()
     {
-        $returnUrl = $this->findExpiredFormReturnUrl();
-        if ($returnUrl !== null) {
-            Yii::$app->session->addFlash('warning', Yii::t('hipanel', self::EXPIRED_FORM_MESSAGE));
-
-            return $this->controller->redirect($returnUrl);
+        $formPage = $this->findExpiredFormPage();
+        if ($formPage === null) {
+            return parent::run();
         }
 
-        return parent::run();
+        return $this->returnToFormPage($formPage);
     }
 
-    private function findExpiredFormReturnUrl(): ?string
+    private function findExpiredFormPage(): ?string
     {
-        if (!$this->isCsrfFailure() || Yii::$app->request->getIsAjax()) {
+        if (!$this->isExpiredFormSubmission()) {
             return null;
         }
 
-        $referrer = Yii::$app->request->getReferrer();
-        if ($referrer === null || parse_url($referrer, PHP_URL_HOST) !== Yii::$app->request->getHostName()) {
-            return null;
-        }
+        return $this->findSameSiteReferrer();
+    }
 
-        return $referrer;
+    private function isExpiredFormSubmission(): bool
+    {
+        return $this->isCsrfFailure() && !Yii::$app->request->getIsAjax();
     }
 
     private function isCsrfFailure(): bool
     {
         return $this->exception instanceof BadRequestHttpException
             && $this->exception->getMessage() === Yii::t('yii', self::CSRF_FAILURE_MESSAGE);
+    }
+
+    private function findSameSiteReferrer(): ?string
+    {
+        $request = Yii::$app->request;
+        $referrer = $request->getReferrer();
+        if ($referrer === null || parse_url($referrer, PHP_URL_HOST) !== $request->getHostName()) {
+            return null;
+        }
+
+        return $referrer;
+    }
+
+    private function returnToFormPage(string $url): Response
+    {
+        Yii::$app->session->addFlash('warning', Yii::t('hipanel', self::EXPIRED_FORM_MESSAGE));
+
+        return $this->controller->redirect($url);
     }
 }
