@@ -39,7 +39,7 @@ class NoteBlock extends Widget
     {
         if (empty($this->noteOptions['url'])) {
             $value = $this->model->{$this->note};
-            $result = empty($value) ? $this->getEmptyMessage() : $value;
+            $result = empty($value) ? $this->getEmptyMessage() : Html::encode($value, false);
         } else {
             $result = XEditable::widget([
                 'model' => $this->model,
