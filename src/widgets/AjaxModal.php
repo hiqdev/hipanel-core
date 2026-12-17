@@ -128,7 +128,7 @@ class AjaxModal extends \yii\bootstrap\Modal
         $this->_loadingText = Yii::t('hipanel', $text);
     }
 
-    public function init()
+    public function init(): void
     {
         if (!$this->scenario) {
             throw new InvalidConfigException("Attribute 'scenario' is required");
@@ -248,7 +248,7 @@ HTML;
     /**
      * {@inheritdoc}
      */
-    protected function renderBodyBegin()
+    protected function renderBodyBegin(): string
     {
         return Html::beginTag('div', [
             'class' => 'modal-body',
@@ -259,7 +259,7 @@ HTML;
     /**
      * {@inheritdoc}
      */
-    protected function registerClientEvents()
+    protected function registerClientEvents(): void
     {
         if (!empty($this->clientEvents)) {
             foreach ($this->clientEvents as $event => $handler) {

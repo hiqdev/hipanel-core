@@ -36,7 +36,7 @@ class SettingsModal extends AjaxModal
     /** Priority text of toggle link */
     public ?string $toggleText = null;
 
-    public function init()
+    public function init(): void
     {
         $this->header = Html::tag('h4', $this->title, ['class' => 'modal-title']);
         $this->actionUrl = [$this->scenario, 'id' => $this->model->id];
