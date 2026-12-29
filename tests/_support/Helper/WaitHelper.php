@@ -14,7 +14,7 @@ use Codeception\TestInterface;
 
 class WaitHelper extends \Codeception\Module
 {
-    private const int PAGE_TIMEOUT = 180;
+    public const int PAGE_TIMEOUT = 180;
 
     private $webDriver = null;
     private $webDriverModule = null;
