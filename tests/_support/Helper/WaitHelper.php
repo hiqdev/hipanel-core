@@ -14,6 +14,8 @@ use Codeception\TestInterface;
 
 class WaitHelper extends \Codeception\Module
 {
+    private const int PAGE_TIMEOUT = 180;
+
     private $webDriver = null;
     private $webDriverModule = null;
 
@@ -39,7 +41,7 @@ class WaitHelper extends \Codeception\Module
      * @param int $timeOut
      * @throws \Codeception\Exception\ModuleException
      */
-    public function waitForPageUpdate(int $timeOut = 180): void
+    public function waitForPageUpdate(int $timeOut = self::PAGE_TIMEOUT): void
     {
         $this->webDriverModule = $this->getModule('WebDriver');
 
@@ -52,6 +54,14 @@ class WaitHelper extends \Codeception\Module
 
             $this->webDriverModule->debug('JS Error: ' . $exception->getMessage());
         }
+    }
+
+    public function waitToLeavePage(string $path): void
+    {
+        $this->getModule('WebDriver')->waitForJS(
+            'return window.location.pathname !== ' . json_encode($path) . ';',
+            self::PAGE_TIMEOUT
+        );
     }
 
     public function waitPageLoad($timeout = 10)
