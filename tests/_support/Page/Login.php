@@ -38,7 +38,7 @@ class Login
         // falling back to the generic ajax-idle wait - waitForPageUpdate() alone
         // can finish before the redirect even starts, for the same reason
         // needPage() needed a "wait for busy first" fix (see CredentialsProvider).
-        $I->waitForJS('return window.location.pathname !== "/site/login";', 10);
+        $I->waitToLeavePage('/site/login');
         $I->waitForPageUpdate();
         $I->see($login);
 
