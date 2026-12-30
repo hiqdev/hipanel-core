@@ -10,7 +10,7 @@ use yii\web\CacheSession;
  * Writes back only the values changed by the current request and keeps
  * the changes that parallel requests of the same session have stored meanwhile.
  */
-class Session extends CacheSession
+class MergingCacheSession extends CacheSession
 {
     private ?string $loadedId = null;
 
@@ -29,14 +29,14 @@ class Session extends CacheSession
         if ($id === $this->loadedId) {
             $storedData = parent::readSession($id);
             if ($storedData !== '' && $storedData !== $this->loadedData) {
-                $data = $this->mergeData($storedData, $data);
+                $data = $this->mergeIntoStored($storedData, $data);
             }
         }
 
         return parent::writeSession($id, $data);
     }
 
-    private function mergeData(string $storedData, string $currentData): string
+    private function mergeIntoStored(string $storedData, string $currentData): string
     {
         $current = $_SESSION;
         $loaded = $this->decode($this->loadedData);
@@ -70,7 +70,7 @@ class Session extends CacheSession
             if (array_key_exists($key, $loaded) && serialize($old) === serialize($value)) {
                 continue;
             }
-            if ($this->isMap($value) && $this->isMap($old ?? []) && $this->isMap($stored[$key] ?? null)) {
+            if ($this->isMergeable($value) && $this->isMergeable($old ?? []) && $this->isMergeable($stored[$key] ?? null)) {
                 $stored[$key] = $this->applyChanges($old ?? [], $value, $stored[$key]);
             } else {
                 $stored[$key] = $value;
@@ -80,7 +80,7 @@ class Session extends CacheSession
         return $stored;
     }
 
-    private function isMap(mixed $value): bool
+    private function isMergeable(mixed $value): bool
     {
         return is_array($value) && ($value === [] || !array_is_list($value));
     }

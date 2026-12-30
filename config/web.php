@@ -135,7 +135,7 @@ return [
             'class' => \hipanel\components\ThemeSettingsStorage::class,
         ],
         'session' => [
-            'class' => \hipanel\components\Session::class,
+            'class' => \hipanel\components\MergingCacheSession::class,
         ],
     ],
     'container' => [

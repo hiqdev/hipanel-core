@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace hipanel\tests\unit\components;
 
-use hipanel\components\Session;
+use hipanel\components\MergingCacheSession;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use yii\caching\ArrayCache;
 
-class SessionTest extends TestCase
+class MergingCacheSessionTest extends TestCase
 {
     private const SESSION_ID = 'parallel-requests';
 
@@ -32,9 +32,9 @@ class SessionTest extends TestCase
         $this->assertSame(['success' => ['Saved']], $nextPage->getAllFlashes());
     }
 
-    private function openSession(ArrayCache $cache): Session
+    private function openSession(ArrayCache $cache): MergingCacheSession
     {
-        $session = new Session(['cache' => $cache, 'useCookies' => false]);
+        $session = new MergingCacheSession(['cache' => $cache, 'useCookies' => false]);
         $session->setId(self::SESSION_ID);
         $session->open();
 
