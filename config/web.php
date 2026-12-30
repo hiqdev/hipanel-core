@@ -135,7 +135,7 @@ return [
             'class' => \hipanel\components\ThemeSettingsStorage::class,
         ],
         'session' => [
-            'class' => yii\web\CacheSession::class,
+            'class' => \hipanel\components\Session::class,
         ],
     ],
     'container' => [
