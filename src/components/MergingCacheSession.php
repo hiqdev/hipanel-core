@@ -42,11 +42,12 @@ class MergingCacheSession extends CacheSession
         $loaded = $this->decode($this->loadedData);
         $stored = $this->decode($storedData);
 
-        $_SESSION = $this->applyChanges($loaded, $current, $stored);
-        $merged = session_encode();
+        $merged = $this->applyChanges($loaded, $current, $stored);
+        $_SESSION = $this->applyFlashChanges($loaded, $current, $stored, $merged);
+        $mergedData = session_encode();
         $_SESSION = $current;
 
-        return $merged === false ? $currentData : $merged;
+        return $mergedData === false ? $currentData : $mergedData;
     }
 
     private function decode(string $data): array
@@ -78,6 +79,30 @@ class MergingCacheSession extends CacheSession
         }
 
         return $stored;
+    }
+
+    private function applyFlashChanges(array $loaded, array $current, array $stored, array $merged): array
+    {
+        $counters = $stored[$this->flashParam] ?? [];
+        $names = array_keys(($loaded[$this->flashParam] ?? []) + ($current[$this->flashParam] ?? []));
+        foreach ($names as $name) {
+            $isWritten = isset($current[$name]) && $this->isChanged($name, $loaded, $current);
+            $source = $isWritten || !$this->isChanged($name, $loaded, $stored) ? $current : $stored;
+
+            unset($merged[$name], $counters[$name]);
+            if (isset($source[$name], $source[$this->flashParam][$name])) {
+                $merged[$name] = $source[$name];
+                $counters[$name] = $source[$this->flashParam][$name];
+            }
+        }
+        $merged[$this->flashParam] = $counters;
+
+        return $merged;
+    }
+
+    private function isChanged(string|int $name, array $before, array $after): bool
+    {
+        return serialize($before[$name] ?? null) !== serialize($after[$name] ?? null);
     }
 
     private function isMergeable(mixed $value): bool

@@ -16,20 +16,68 @@ class MergingCacheSessionTest extends TestCase
     #[RunInSeparateProcess]
     public function testSlowerParallelRequestKeepsSuccessMessage(): void
     {
-        $slowRequestCache = new ArrayCache();
-        $saveRequestCache = new ArrayCache();
+        $messages = $this->messagesOnNextPage(
+            slowerRequest: static fn(MergingCacheSession $session) => null,
+            parallelRequest: static fn(MergingCacheSession $session) => $session->addFlash('success', 'Saved'),
+        );
 
-        $saveRequest = $this->openSession($saveRequestCache);
-        $saveRequest->addFlash('success', 'Saved');
-        $saveRequest->close();
+        $this->assertSame(['Saved'], $messages);
+    }
 
-        $slowRequest = $this->openSession($slowRequestCache);
-        $slowRequest->cache = $saveRequestCache;
-        $slowRequest->close();
+    #[RunInSeparateProcess]
+    public function testShowingOldMessageKeepsMessageOfParallelSave(): void
+    {
+        $messages = $this->messagesOnNextPage(
+            slowerRequest: static fn(MergingCacheSession $session) => $session->removeFlash('success'),
+            parallelRequest: static fn(MergingCacheSession $session) => $session->addFlash('success', 'Saved'),
+            oldMessage: 'Old',
+        );
 
-        $nextPage = $this->openSession($saveRequestCache);
+        $this->assertContains('Saved', $messages);
+    }
 
-        $this->assertSame(['success' => ['Saved']], $nextPage->getAllFlashes());
+    #[RunInSeparateProcess]
+    public function testSaveKeepsItsMessageWhenParallelPageShowsOldOne(): void
+    {
+        $messages = $this->messagesOnNextPage(
+            slowerRequest: static fn(MergingCacheSession $session) => $session->addFlash('success', 'Saved'),
+            parallelRequest: static fn(MergingCacheSession $session) => $session->removeFlash('success'),
+            oldMessage: 'Old',
+        );
+
+        $this->assertContains('Saved', $messages);
+    }
+
+    private function messagesOnNextPage(
+        callable $slowerRequest,
+        callable $parallelRequest,
+        ?string $oldMessage = null,
+    ): array {
+        $cacheBeforeRequests = $this->createCache($oldMessage);
+        $cache = $this->createCache($oldMessage);
+
+        $session = $this->openSession($cache);
+        $parallelRequest($session);
+        $session->close();
+
+        $session = $this->openSession($cacheBeforeRequests);
+        $slowerRequest($session);
+        $session->cache = $cache;
+        $session->close();
+
+        return $this->openSession($cache)->getAllFlashes()['success'] ?? [];
+    }
+
+    private function createCache(?string $oldMessage): ArrayCache
+    {
+        $cache = new ArrayCache();
+        if ($oldMessage !== null) {
+            $session = $this->openSession($cache);
+            $session->addFlash('success', $oldMessage);
+            $session->close();
+        }
+
+        return $cache;
     }
 
     private function openSession(ArrayCache $cache): MergingCacheSession
